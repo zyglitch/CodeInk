@@ -290,8 +290,8 @@ class EncodingDebugger {
 }
 
 // 创建调试器实例并运行分析
-const debugger = new EncodingDebugger();
-const report = debugger.generateDebugReport();
+const encodingDebugger = new EncodingDebugger();
+const report = encodingDebugger.generateDebugReport();
 
 // 导出调试器供外部使用
 if (typeof module !== 'undefined' && module.exports) {
