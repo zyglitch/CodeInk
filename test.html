@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编码解码测试程序</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #fafafa;
+        }
+        .section h2 {
+            color: #2c3e50;
+            margin-top: 0;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 5px;
+        }
+        .text-display {
+            font-family: 'Courier New', monospace;
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .unicode-info {
+            background-color: #e8f4fd;
+            border-left: 4px solid #3498db;
+            padding: 10px;
+            margin: 10px 0;
+        }
+        .error {
+            background-color: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 10px;
+            margin: 10px 0;
+        }
+        .success {
+            background-color: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 10px;
+            margin: 10px 0;
+        }
+        .warning {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 10px;
+            margin: 10px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        .char-analysis {
+            display: inline-block;
+            margin: 2px;
+            padding: 4px 8px;
+            background-color: #e9ecef;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>编码解码测试程序</h1>
+        
+        <div class="section">
+            <h2>1. 测试数据</h2>
+            <div>
+                <strong>字符集：</strong>
+                <div class="text-display" id="charset">春夏秋冬东南西北上下左右</div>
+            </div>
+            <div>
+                <strong>理想文本：</strong>
+                <div class="text-display" id="idealText">支持中文字符、英文字符、数字、特殊符号的全部范围</div>
+            </div>
+            <div>
+                <strong>实际解码结果：</strong>
+                <div class="text-display" id="actualText">⁬????????䲚???</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>2. Unicode 分析</h2>
+            <button onclick="analyzeUnicode()">开始分析</button>
+            <div id="unicodeAnalysis"></div>
+        </div>
+
+        <div class="section">
+            <h2>3. 字符集验证</h2>
+            <button onclick="validateCharset()">验证字符集</button>
+            <div id="charsetValidation"></div>
+        </div>
+
+        <div class="section">
+            <h2>4. 编码测试</h2>
+            <button onclick="testEncoding()">测试编码过程</button>
+            <div id="encodingTest"></div>
+        </div>
+
+        <div class="section">
+            <h2>5. 解码分析报告</h2>
+            <button onclick="generateReport()">生成报告</button>
+            <div id="analysisReport"></div>
+        </div>
+    </div>
+
+    <script>
+        // 测试数据
+        const charset = '春夏秋冬东南西北上下左右';
+        const idealText = '支持中文字符、英文字符、数字、特殊符号的全部范围';
+        const actualText = '⁬????????䲚???';
+
+        function analyzeUnicode() {
+            const analysisDiv = document.getElementById('unicodeAnalysis');
+            let html = '<h3>Unicode 字符分析</h3>';
+
+            // 分析字符集
+            html += '<h4>字符集分析：</h4>';
+            html += '<table><tr><th>字符</th><th>Unicode码点</th><th>UTF-16编码</th><th>字符类型</th></tr>';
+            for (let char of charset) {
+                const codePoint = char.codePointAt(0);
+                const utf16 = char.charCodeAt(0);
+                const type = getCharacterType(char);
+                html += `<tr><td>${char}</td><td>U+${codePoint.toString(16).toUpperCase().padStart(4, '0')}</td><td>${utf16}</td><td>${type}</td></tr>`;
+            }
+            html += '</table>';
+
+            // 分析理想文本
+            html += '<h4>理想文本分析：</h4>';
+            html += '<table><tr><th>字符</th><th>Unicode码点</th><th>UTF-16编码</th><th>字符类型</th></tr>';
+            for (let char of idealText) {
+                const codePoint = char.codePointAt(0);
+                const utf16 = char.charCodeAt(0);
+                const type = getCharacterType(char);
+                html += `<tr><td>${char}</td><td>U+${codePoint.toString(16).toUpperCase().padStart(4, '0')}</td><td>${utf16}</td><td>${type}</td></tr>`;
+            }
+            html += '</table>';
+
+            // 分析实际解码结果
+            html += '<h4>实际解码结果分析：</h4>';
+            html += '<table><tr><th>字符</th><th>Unicode码点</th><th>UTF-16编码</th><th>字符类型</th><th>是否可见</th></tr>';
+            for (let char of actualText) {
+                const codePoint = char.codePointAt(0);
+                const utf16 = char.charCodeAt(0);
+                const type = getCharacterType(char);
+                const visible = isVisibleCharacter(char);
+                html += `<tr><td>${char}</td><td>U+${codePoint.toString(16).toUpperCase().padStart(4, '0')}</td><td>${utf16}</td><td>${type}</td><td>${visible ? '是' : '否'}</td></tr>`;
+            }
+            html += '</table>';
+
+            analysisDiv.innerHTML = html;
+        }
+
+        function getCharacterType(char) {
+            const code = char.codePointAt(0);
+            if (code >= 0x4E00 && code <= 0x9FFF) return '中文字符';
+            if (code >= 0x3400 && code <= 0x4DBF) return '中文扩展A';
+            if (code >= 0xF900 && code <= 0xFAFF) return '中文兼容';
+            if (code >= 0x0041 && code <= 0x005A) return '英文大写';
+            if (code >= 0x0061 && code <= 0x007A) return '英文小写';
+            if (code >= 0x0030 && code <= 0x0039) return '数字';
+            if (code >= 0x0020 && code <= 0x007E) return 'ASCII可见字符';
+            if (code >= 0x2000 && code <= 0x206F) return '通用标点';
+            if (code >= 0x3000 && code <= 0x303F) return '中文标点';
+            if (code < 0x0020) return '控制字符';
+            if (code >= 0x007F && code <= 0x009F) return '控制字符';
+            return '其他Unicode字符';
+        }
+
+        function isVisibleCharacter(char) {
+            const code = char.codePointAt(0);
+            return code >= 0x0020 && code !== 0x007F && !(code >= 0x0080 && code <= 0x009F);
+        }
+
+        function validateCharset() {
+            const validationDiv = document.getElementById('charsetValidation');
+            let html = '<h3>字符集验证结果</h3>';
+
+            // 检查字符集长度
+            html += `<div class="unicode-info"><strong>字符集长度：</strong> ${charset.length} 个字符</div>`;
+
+            // 检查字符集是否有重复
+            const uniqueChars = new Set(charset);
+            if (uniqueChars.size !== charset.length) {
+                html += '<div class="error">⚠️ 字符集中存在重复字符</div>';
+            } else {
+                html += '<div class="success">✅ 字符集中无重复字符</div>';
+            }
+
+            // 计算字符集的编码容量
+            const charsetLength = charset.length;
+            const maxSingleChar = charsetLength - 1;
+            const maxDoubleChar = charsetLength * charsetLength - 1;
+            const maxTripleChar = charsetLength * charsetLength * charsetLength - 1;
+
+            html += '<div class="unicode-info">';
+            html += '<strong>编码容量分析：</strong><br>';
+            html += `- 单字符编码容量：0-${maxSingleChar} (${charsetLength}个值)<br>`;
+            html += `- 双字符编码容量：0-${maxDoubleChar} (${charsetLength * charsetLength}个值)<br>`;
+            html += `- 三字符编码容量：0-${maxTripleChar} (${charsetLength * charsetLength * charsetLength}个值)<br>`;
+            html += '</div>';
+
+            // 检查理想文本中的字符是否超出编码范围
+            let outOfRangeChars = [];
+            for (let char of idealText) {
+                const charCode = char.codePointAt(0);
+                if (charCode > maxTripleChar) {
+                    outOfRangeChars.push({char, charCode});
+                }
+            }
+
+            if (outOfRangeChars.length > 0) {
+                html += '<div class="error">';
+                html += '<strong>⚠️ 发现超出编码范围的字符：</strong><br>';
+                outOfRangeChars.forEach(item => {
+                    html += `字符 "${item.char}" (Unicode: ${item.charCode}) 超出三字符编码范围<br>`;
+                });
+                html += '</div>';
+            } else {
+                html += '<div class="success">✅ 所有字符都在编码范围内</div>';
+            }
+
+            validationDiv.innerHTML = html;
+        }
+
+        function testEncoding() {
+            const testDiv = document.getElementById('encodingTest');
+            let html = '<h3>编码过程测试</h3>';
+
+            // 模拟简单的编码过程
+            html += '<h4>字符编码测试：</h4>';
+            html += '<table><tr><th>原字符</th><th>Unicode码点</th><th>模拟编码结果</th><th>编码长度</th></tr>';
+
+            const charsetLength = charset.length;
+            for (let i = 0; i < Math.min(idealText.length, 10); i++) {
+                const char = idealText[i];
+                const charCode = char.codePointAt(0);
+                
+                // 模拟变长编码
+                let encodeLength = 3;
+                let tempCode = charCode;
+                while (tempCode >= Math.pow(charsetLength, encodeLength - 1) && encodeLength < 6) {
+                    encodeLength++;
+                    tempCode = Math.floor(tempCode / charsetLength);
+                }
+
+                let encoded = '';
+                let remainingCode = charCode;
+                
+                // 第一个字符表示长度
+                encoded += charset[encodeLength - 3];
+                
+                // 后续字符表示数值
+                for (let j = 0; j < encodeLength; j++) {
+                    const digit = remainingCode % charsetLength;
+                    encoded += charset[digit];
+                    remainingCode = Math.floor(remainingCode / charsetLength);
+                }
+
+                html += `<tr><td>${char}</td><td>${charCode}</td><td>${encoded}</td><td>${encoded.length}</td></tr>`;
+            }
+            html += '</table>';
+
+            testDiv.innerHTML = html;
+        }
+
+        function generateReport() {
+            const reportDiv = document.getElementById('analysisReport');
+            let html = '<h3>详细分析报告</h3>';
+
+            // 问题总结
+            html += '<div class="error">';
+            html += '<h4>🔍 问题分析</h4>';
+            html += '<p><strong>主要问题：</strong>解码结果包含大量问号(?)和不可见字符，表明解码算法存在严重问题。</p>';
+            html += '</div>';
+
+            // 字符对比分析
+            html += '<h4>📊 字符对比分析</h4>';
+            html += '<table><tr><th>位置</th><th>理想字符</th><th>实际字符</th><th>Unicode对比</th><th>匹配状态</th></tr>';
+            
+            const maxLength = Math.max(idealText.length, actualText.length);
+            for (let i = 0; i < maxLength; i++) {
+                const idealChar = i < idealText.length ? idealText[i] : '';
+                const actualChar = i < actualText.length ? actualText[i] : '';
+                const idealCode = idealChar ? idealChar.codePointAt(0) : 0;
+                const actualCode = actualChar ? actualChar.codePointAt(0) : 0;
+                const match = idealChar === actualChar;
+                
+                html += `<tr>
+                    <td>${i + 1}</td>
+                    <td>${idealChar} (U+${idealCode.toString(16).toUpperCase().padStart(4, '0')})</td>
+                    <td>${actualChar} (U+${actualCode.toString(16).toUpperCase().padStart(4, '0')})</td>
+                    <td>${idealCode} vs ${actualCode}</td>
+                    <td>${match ? '✅' : '❌'}</td>
+                </tr>`;
+            }
+            html += '</table>';
+
+            // 可能的原因分析
+            html += '<div class="warning">';
+            html += '<h4>🤔 可能的原因</h4>';
+            html += '<ul>';
+            html += '<li><strong>字符集容量不足：</strong>12个字符的字符集无法有效编码大范围的Unicode字符</li>';
+            html += '<li><strong>编码算法错误：</strong>变长编码的长度计算或偏移计算可能存在问题</li>';
+            html += '<li><strong>解码算法不匹配：</strong>解码过程与编码过程不完全对应</li>';
+            html += '<li><strong>Unicode范围问题：</strong>某些字符的Unicode码点超出了算法的处理范围</li>';
+            html += '</ul>';
+            html += '</div>';
+
+            // 建议解决方案
+            html += '<div class="success">';
+            html += '<h4>💡 建议解决方案</h4>';
+            html += '<ul>';
+            html += '<li><strong>扩大字符集：</strong>使用更大的字符集以提供足够的编码容量</li>';
+            html += '<li><strong>优化算法：</strong>改进变长编码算法，确保编码解码的完全对应</li>';
+            html += '<li><strong>添加校验：</strong>在编码中添加校验位以检测和纠正错误</li>';
+            html += '<li><strong>分段处理：</strong>对不同Unicode范围的字符采用不同的编码策略</li>';
+            html += '</ul>';
+            html += '</div>';
+
+            reportDiv.innerHTML = html;
+        }
+
+        // 页面加载时自动显示基本信息
+        window.onload = function() {
+            document.getElementById('charset').textContent = charset;
+            document.getElementById('idealText').textContent = idealText;
+            document.getElementById('actualText').textContent = actualText;
+        };
+    </script>
+</body>
+</html>

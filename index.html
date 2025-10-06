@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文字混淆加密工具</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 文字混淆加密工具</h1>
+            <p>使用自定义中文字符集进行复杂映射加密</p>
+        </header>
+
+        <main>
+            <!-- 字符集配置区域 -->
+            <section class="charset-config">
+                <h2>📝 自定义字符集配置</h2>
+                <div class="input-group">
+                    <label for="customCharset">目标字符集（请输入中文字符）：</label>
+                    <input type="text" id="customCharset" placeholder="例如：春夏秋冬东南西北上下左右" value="春夏秋冬东南西北上下左右">
+                    <button id="validateCharset" class="btn-secondary">验证字符集</button>
+                </div>
+                <div id="charsetInfo" class="info-box"></div>
+            </section>
+
+            <!-- 编码区域 -->
+            <section class="encode-section">
+                <h2>🔒 文字编码</h2>
+                <div class="input-group">
+                    <label for="inputText">原始文本：</label>
+                    <textarea id="inputText" placeholder="请输入要加密的文字（支持中英文、数字、特殊符号）" rows="4"></textarea>
+                </div>
+                <div class="button-group">
+                    <button id="encodeBtn" class="btn-primary">🔐 开始编码</button>
+                    <button id="clearInput" class="btn-secondary">🗑️ 清空输入</button>
+                </div>
+                <div class="output-group">
+                    <label for="encodedText">编码结果：</label>
+                    <textarea id="encodedText" readonly rows="4" placeholder="编码结果将显示在这里"></textarea>
+                    <button id="copyEncoded" class="btn-copy">📋 复制结果</button>
+                </div>
+            </section>
+
+            <!-- 解码区域 -->
+            <section class="decode-section">
+                <h2>🔓 文字解码</h2>
+                <div class="input-group">
+                    <label for="decodeInput">编码文本：</label>
+                    <textarea id="decodeInput" placeholder="请输入要解码的文字" rows="4"></textarea>
+                </div>
+                <div class="button-group">
+                    <button id="decodeBtn" class="btn-primary">🔓 开始解码</button>
+                    <button id="clearDecode" class="btn-secondary">🗑️ 清空输入</button>
+                </div>
+                <div class="output-group">
+                    <label for="decodedText">解码结果：</label>
+                    <textarea id="decodedText" readonly rows="4" placeholder="解码结果将显示在这里"></textarea>
+                    <button id="copyDecoded" class="btn-copy">📋 复制结果</button>
+                </div>
+            </section>
+
+            <!-- 映射规则说明 -->
+            <section class="rules-info">
+                <h2>ℹ️ 映射规则说明</h2>
+                <div class="rules-content">
+                    <div class="rule-item">
+                        <h3>🎯 位置相关映射</h3>
+                        <p>字符在文本中的位置会影响最终的映射结果，相同字符在不同位置会有不同的编码。</p>
+                    </div>
+                    <div class="rule-item">
+                        <h3>🔗 上下文相关映射</h3>
+                        <p>字符的前后文会影响当前字符的映射，增加破解难度。</p>
+                    </div>
+                    <div class="rule-item">
+                        <h3>🌐 多语言支持</h3>
+                        <p>支持中文、英文、数字、特殊符号的全范围字符映射。</p>
+                    </div>
+                    <div class="rule-item">
+                        <h3>🔄 动态长度编码</h3>
+                        <p>不同类型的字符会映射为不同长度的目标字符组合。</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 状态提示区域 -->
+        <div id="statusMessage" class="status-message"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
